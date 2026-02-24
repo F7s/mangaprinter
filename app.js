@@ -9,7 +9,7 @@
     // ==================== 配置常量 ====================
     const PAPER_SIZES = {
         a4: { width: 842, height: 595, label: 'A4 横向' },   // 横向 A4 (pt)
-        a5: { width: 595, height: 420, label: 'A5 横向' },   // 横向 A5 (pt)
+        b5: { width: 728, height: 516, label: 'B5 横向' },   // 横向 B5 (pt) 257mm×182mm
     };
 
     const PRINT_MODES = {
