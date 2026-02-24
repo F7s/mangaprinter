@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="双图打印助手 - 智能布局，高效打印。将多张图片智能排版为PDF，支持国漫和日漫阅读模式。">
+    <title>双图打印助手 - 智能布局 · 高效打印</title>
+    <link rel="icon" type="image/svg+xml" href="../app_icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- 应用容器 -->
+    <div id="app" class="app-container">
+        <!-- 标题栏 -->
+        <header class="title-bar" id="titleBar">
+            <div class="title-left">
+                <div class="app-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="3" width="8" height="10" rx="1.5" fill="url(#iconGrad1)" opacity="0.85" />
+                        <rect x="13" y="3" width="8" height="10" rx="1.5" fill="url(#iconGrad2)" opacity="0.85" />
+                        <rect x="5" y="15" width="14" height="6" rx="1.5" fill="url(#iconGrad3)" />
+                        <defs>
+                            <linearGradient id="iconGrad1" x1="3" y1="3" x2="11" y2="13">
+                                <stop stop-color="#6366f1" />
+                                <stop offset="1" stop-color="#818cf8" />
+                            </linearGradient>
+                            <linearGradient id="iconGrad2" x1="13" y1="3" x2="21" y2="13">
+                                <stop stop-color="#8b5cf6" />
+                                <stop offset="1" stop-color="#a78bfa" />
+                            </linearGradient>
+                            <linearGradient id="iconGrad3" x1="5" y1="15" x2="19" y2="21">
+                                <stop stop-color="#3b82f6" />
+                                <stop offset="1" stop-color="#60a5fa" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="title-text">
+                    <h1>双图打印助手</h1>
+                    <p>智能布局 · 高效打印</p>
+                </div>
+            </div>
+            <div class="title-right">
+                <div class="status-badge" id="imageCountBadge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    <span id="imageCount">0</span>
+                </div>
+                <div class="status-badge page-badge" id="pageCountBadge" style="display:none;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                        <path d="M14 2v6h6" />
+                    </svg>
+                    <span id="pageCount">0页</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧控制面板 -->
+            <aside class="control-panel" id="controlPanel">
+                <div class="panel-scroll">
+                    <!-- 纸张设置 -->
+                    <section class="settings-card" id="paperSettings">
+                        <div class="card-header">
+                            <div class="card-icon blue">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                                    <path d="M14 2v6h6" />
+                                    <path d="M16 13H8" />
+                                    <path d="M16 17H8" />
+                                    <path d="M10 9H8" />
+                                </svg>
+                            </div>
+                            <span class="card-title">纸张设置</span>
+                        </div>
+                        <div class="segmented-control" id="paperSizeSelector">
+                            <button class="seg-btn active" data-value="a4">A4 横向</button>
+                            <button class="seg-btn" data-value="a5">A5 横向</button>
+                        </div>
+                    </section>
+
+                    <!-- 布局设置 -->
+                    <section class="settings-card" id="layoutSettings">
+                        <div class="card-header">
+                            <div class="card-icon green">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <rect x="3" y="3" width="7" height="18" rx="1" />
+                                    <rect x="14" y="3" width="7" height="18" rx="1" />
+                                </svg>
+                            </div>
+                            <span class="card-title">布局设置</span>
+                        </div>
+
+                        <!-- 图片间距 -->
+                        <div class="slider-group">
+                            <div class="slider-label">
+                                <span>图片间距</span>
+                                <span class="slider-value blue" id="spacingValue">10 pt</span>
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="spacingSlider" min="0" max="100" step="5" value="10"
+                                    class="slider blue-slider">
+                                <div class="slider-range">
+                                    <span>0</span><span>100</span>
+                                </div>
+                            </div>
+                            <p class="slider-hint">调节两张图片之间的距离</p>
+                        </div>
+
+                        <!-- 页边距 -->
+                        <div class="slider-group">
+                            <div class="slider-label">
+                                <span>页边距</span>
+                                <span class="slider-value orange" id="marginValue">20 pt</span>
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="marginSlider" min="0" max="50" step="2" value="20"
+                                    class="slider orange-slider">
+                                <div class="slider-range">
+                                    <span>0</span><span>50</span>
+                                </div>
+                            </div>
+                            <p class="slider-hint">图片与纸张边缘的距离</p>
+                        </div>
+                    </section>
+
+                    <!-- 打印模式 -->
+                    <section class="settings-card" id="printModeSettings">
+                        <div class="card-header">
+                            <div class="card-icon orange">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                                </svg>
+                            </div>
+                            <span class="card-title">打印模式选择</span>
+                        </div>
+                        <div class="mode-selector" id="modeSelector">
+                            <button class="mode-btn active" data-mode="guoman">
+                                <div class="mode-check">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                                    </svg>
+                                </div>
+                                <div class="mode-info">
+                                    <span class="mode-name">国漫模式</span>
+                                    <span class="mode-desc">适合从左到右阅读的漫画</span>
+                                </div>
+                            </button>
+                            <button class="mode-btn" data-mode="riman">
+                                <div class="mode-check">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor"
+                                            stroke-width="2" />
+                                    </svg>
+                                </div>
+                                <div class="mode-info">
+                                    <span class="mode-name">日漫模式</span>
+                                    <span class="mode-desc">适合从右到左阅读的漫画</span>
+                                </div>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 图片管理 -->
+                    <section class="settings-card" id="imageManagement">
+                        <div class="card-header">
+                            <div class="card-icon purple">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                                    <circle cx="8.5" cy="8.5" r="1.5" />
+                                    <path d="m21 15-5-5L5 21" />
+                                </svg>
+                            </div>
+                            <span class="card-title">图片管理</span>
+                            <button class="toggle-btn" id="toggleImageList">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- 统计 -->
+                        <div class="stat-row">
+                            <span class="stat-label">已添加图片</span>
+                            <span class="stat-count" id="statCount">0 张</span>
+                        </div>
+
+                        <!-- 图片列表 -->
+                        <div class="image-list-container" id="imageListContainer">
+                            <div class="image-list" id="imageList"></div>
+                        </div>
+
+                        <!-- 添加按钮 -->
+                        <button class="btn-primary add-btn" id="addImagesBtn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M8 12h8" />
+                                <path d="M12 8v8" />
+                            </svg>
+                            <span id="addBtnText">选择图片</span>
+                        </button>
+                        <input type="file" id="fileInput" multiple accept="image/*" style="display:none;">
+                    </section>
+
+                    <!-- 操作按钮 -->
+                    <section class="settings-card action-card" id="actionButtons">
+                        <button class="btn-primary print-btn" id="exportPdfBtn" disabled>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>导出 PDF</span>
+                        </button>
+                        <div class="secondary-actions">
+                            <button class="btn-secondary" id="resetBtn">重置设置</button>
+                            <button class="btn-secondary" id="clearBtn" disabled>清空图片</button>
+                        </div>
+                    </section>
+                </div>
+            </aside>
+
+            <!-- 分隔条（可拖拽） -->
+            <div class="divider" id="divider"></div>
+
+            <!-- 右侧预览区 -->
+            <section class="preview-area" id="previewArea">
+                <!-- 预览头部 -->
+                <div class="preview-header" id="previewHeader">
+                    <div class="preview-title">
+                        <h2>打印预览</h2>
+                        <p>实时显示打印效果</p>
+                    </div>
+                    <div class="preview-badges">
+                        <div class="preview-badge blue">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                                <path d="M14 2v6h6" />
+                            </svg>
+                            <span id="previewPaperSize">A4 横向</span>
+                        </div>
+                        <div class="preview-badge green" id="previewPageBadge" style="display:none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M7 18H5.5A2.5 2.5 0 0 1 3 15.5v-11A2.5 2.5 0 0 1 5.5 2h11A2.5 2.5 0 0 1 19 4.5V6" />
+                                <rect x="7" y="6" width="14" height="16" rx="2" />
+                            </svg>
+                            <span id="previewPageCount">0 页</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 预览内容 -->
+                <div class="preview-content" id="previewContent">
+                    <!-- 占位符 -->
+                    <div class="preview-placeholder" id="previewPlaceholder">
+                        <div class="placeholder-icon">
+                            <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                                <path d="M14 2v6h6" />
+                                <circle cx="10" cy="13" r="2" />
+                                <path d="m20 17-1.09-1.09a2 2 0 0 0-2.82 0L10 22" />
+                            </svg>
+                        </div>
+                        <h3>PDF预览</h3>
+                        <p>添加图片后将在此显示打印预览<br>可实时查看布局调整效果</p>
+                    </div>
+
+                    <!-- PDF 预览画布 -->
+                    <div class="preview-canvas-wrapper" id="previewCanvasWrapper" style="display:none;">
+                        <div class="pages-container" id="pagesContainer"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 处理中遮罩 -->
+    <div class="processing-overlay" id="processingOverlay" style="display:none;">
+        <div class="processing-card">
+            <div class="spinner"></div>
+            <p>处理中...</p>
+        </div>
+    </div>
+
+    <!-- 拖拽提示遮罩 -->
+    <div class="drop-overlay" id="dropOverlay">
+        <div class="drop-card">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <h3>拖放图片到此处</h3>
+            <p>支持 JPG、PNG、WebP 等格式</p>
+        </div>
+    </div>
+
+    <script src="jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
